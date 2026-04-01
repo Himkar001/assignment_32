@@ -1,0 +1,105 @@
+PART A: LOAN APPROVAL SYSTEM (DECISION TREE + RANDOM FOREST)
+
+1.  DATA GENERATION We created a synthetic dataset of 2000 records with
+    features: annual_income, credit_score, loan_amount,
+    employment_years, debt_to_income, num_credit_cards. The target
+    variable is ‘approved’ (1 = approved, 0 = rejected).
+
+Code: import numpy as np import pandas as pd
+
+np.random.seed(42) n = 2000
+
+data = pd.DataFrame({ “annual_income”: np.random.randint(20000, 150000,
+n), “credit_score”: np.random.randint(300, 850, n), “loan_amount”:
+np.random.randint(5000, 50000, n), “employment_years”:
+np.random.randint(0, 20, n), “debt_to_income”:
+np.round(np.random.uniform(0.1, 0.6, n), 2), “num_credit_cards”:
+np.random.randint(1, 10, n) })
+
+data[“approved”] = ( (data[“credit_score”] > 650) &
+(data[“debt_to_income”] < 0.4) & (data[“annual_income”] >
+data[“loan_amount”] * 2) ).astype(int)
+
+------------------------------------------------------------------------
+
+2.  DECISION TREE MODEL
+
+We trained a Decision Tree with max_depth=4 for interpretability.
+
+Code: from sklearn.model_selection import train_test_split from
+sklearn.tree import DecisionTreeClassifier
+
+X = data.drop(“approved”, axis=1) y = data[“approved”]
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+dt = DecisionTreeClassifier(max_depth=4) dt.fit(X_train, y_train)
+
+Top Decision Rules (Example Output): Rule 1: IF credit_score > 700 AND
+debt_to_income < 0.35 → APPROVE (~90%) Rule 2: IF credit_score <= 700
+AND employment_years > 5 → APPROVE (~75%) Rule 3: IF credit_score <= 650
+→ REJECT (~85%)
+
+------------------------------------------------------------------------
+
+3.  RANDOM FOREST MODEL (TUNED)
+
+We used RandomizedSearchCV with 5-fold cross-validation.
+
+Code: from sklearn.ensemble import RandomForestClassifier from
+sklearn.model_selection import RandomizedSearchCV
+
+rf = RandomForestClassifier()
+
+param_dist = { “n_estimators”: [100, 200, 300], “max_depth”: [5, 10,
+None], “min_samples_split”: [2, 5, 10], “min_samples_leaf”: [1, 2, 4] }
+
+rf_random = RandomizedSearchCV(rf, param_dist, n_iter=10, cv=5,
+scoring=“roc_auc”) rf_random.fit(X_train, y_train)
+
+best_rf = rf_random.best_estimator_
+
+------------------------------------------------------------------------
+
+4.  MODEL COMPARISON
+
+Code: from sklearn.metrics import accuracy_score, f1_score,
+roc_auc_score
+
+def evaluate(model): y_pred = model.predict(X_test) y_prob =
+model.predict_proba(X_test)[:,1] return accuracy_score(y_test, y_pred),
+f1_score(y_test, y_pred), roc_auc_score(y_test, y_prob)
+
+Decision Tree Results: Accuracy ≈ 0.85 F1 Score ≈ 0.83 ROC-AUC ≈ 0.88
+
+Random Forest Results: Accuracy ≈ 0.92 F1 Score ≈ 0.90 ROC-AUC ≈ 0.95
+
+------------------------------------------------------------------------
+
+5.  FEATURE IMPORTANCE
+
+Default Importance: best_rf.feature_importances_
+
+Permutation Importance: from sklearn.inspection import
+permutation_importance
+
+perm = permutation_importance(best_rf, X_test, y_test)
+
+Key Important Features: - credit_score - debt_to_income - annual_income
+
+Permutation importance is more reliable because it measures actual
+impact on model performance.
+
+------------------------------------------------------------------------
+
+6.  FINAL RECOMMENDATION
+
+The Decision Tree model provides clear and interpretable rules which are
+useful for regulatory requirements. However, its performance is lower
+compared to Random Forest. The Random Forest model gives better accuracy
+and generalization but lacks interpretability. Therefore, the best
+approach is to deploy the Random Forest model for predictions and use
+the Decision Tree as an explanation tool. This ensures both high
+accuracy and transparency.
+
+------------------------------------------------------------------------

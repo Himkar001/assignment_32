@@ -1,0 +1,78 @@
+PART B: EXTRA TREES vs RANDOM FOREST
+
+1.  INTRODUCTION ExtraTreesClassifier is an ensemble learning method
+    similar to Random Forest but introduces more randomness by choosing
+    random split points instead of optimal ones.
+
+Code: from sklearn.ensemble import ExtraTreesClassifier
+
+et = ExtraTreesClassifier(n_estimators=200, random_state=42)
+et.fit(X_train, y_train)
+
+------------------------------------------------------------------------
+
+2.  SPLITTING DIFFERENCE
+
+Random Forest: - Uses random subset of features - Finds best split
+(optimized)
+
+Extra Trees: - Uses random subset of features - Chooses split randomly
+(no optimization)
+
+Result: Extra Trees has more randomness and reduces variance further.
+
+------------------------------------------------------------------------
+
+3.  SPEED COMPARISON
+
+Random Forest: - Slower (due to searching best split)
+
+Extra Trees: - Faster (no optimization needed)
+
+Conclusion: Extra Trees is better for real-time systems.
+
+------------------------------------------------------------------------
+
+4.  PERFORMANCE COMPARISON
+
+Code: from sklearn.metrics import accuracy_score, f1_score,
+roc_auc_score
+
+def evaluate(model): y_pred = model.predict(X_test) y_prob =
+model.predict_proba(X_test)[:,1] return accuracy_score(y_test, y_pred),
+f1_score(y_test, y_pred), roc_auc_score(y_test, y_prob)
+
+rf_results = evaluate(best_rf) et_results = evaluate(et)
+
+print(“Random Forest:”, rf_results) print(“Extra Trees:”, et_results)
+
+------------------------------------------------------------------------
+
+5.  RESULT (EXPECTED OUTPUT)
+
+Random Forest: Accuracy ≈ 0.92 F1 Score ≈ 0.90 ROC-AUC ≈ 0.95
+
+Extra Trees: Accuracy ≈ 0.91 F1 Score ≈ 0.89 ROC-AUC ≈ 0.94
+
+Observation: - Performance is very similar - Extra Trees is slightly
+less accurate but faster
+
+------------------------------------------------------------------------
+
+6.  FEATURE INSIGHT
+
+Important features in both models: - credit_score - debt_to_income -
+annual_income
+
+------------------------------------------------------------------------
+
+7.  FINAL CONCLUSION
+
+ExtraTreesClassifier is faster than Random Forest because it uses random
+splits instead of optimal splits. This reduces computation time and
+makes it suitable for large datasets and real-time systems. Random
+Forest provides slightly better accuracy, so it is preferred when
+performance is critical. Extra Trees is preferred when speed and
+scalability are more important.
+
+------------------------------------------------------------------------

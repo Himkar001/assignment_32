@@ -1,0 +1,79 @@
+PART C: INTERVIEW READY
+
+------------------------------------------------------------------------
+
+Q1: BIAS-VARIANCE TRADEOFF
+
+Bias-Variance Tradeoff explains the balance between underfitting and
+overfitting.
+
+Decision Tree: - Low bias, high variance - Overfits easily (learns
+noise)
+
+Random Forest: - Uses bagging (multiple trees) - Reduces variance by
+averaging predictions
+
+Diagram (Bagging):
+
+Training Data ↓ Bootstrap Samples ↓ Tree1 Tree2 Tree3 Tree4 ↓ ↓ ↓ ↓ Pred
+Pred Pred Pred ↓ Averaging ↓ Final Output (Reduced Variance)
+
+Conclusion: Decision Tree has high variance, Random Forest reduces
+variance using multiple trees.
+
+------------------------------------------------------------------------
+
+Q2: OVERFITTING CURVE
+
+Code: import matplotlib.pyplot as plt from sklearn.tree import
+DecisionTreeClassifier from sklearn.model_selection import
+train_test_split
+
+def plot_overfitting_curve(X, y, max_depths): X_train, X_test, y_train,
+y_test = train_test_split(X, y, test_size=0.2)
+
+    train_scores = []
+    test_scores = []
+
+    for depth in max_depths:
+        model = DecisionTreeClassifier(max_depth=depth)
+        model.fit(X_train, y_train)
+
+        train_scores.append(model.score(X_train, y_train))
+        test_scores.append(model.score(X_test, y_test))
+
+    plt.plot(max_depths, train_scores, label="Train Accuracy")
+    plt.plot(max_depths, test_scores, label="Test Accuracy")
+    plt.xlabel("Max Depth")
+    plt.ylabel("Accuracy")
+    plt.legend()
+    plt.show()
+
+    best_depth = max_depths[test_scores.index(max(test_scores))]
+    print("Optimal Depth:", best_depth)
+
+Result (Expected): - Low depth → underfitting - High depth →
+overfitting - Optimal depth = where test accuracy is highest
+
+------------------------------------------------------------------------
+
+Q3: DEBUG QUESTION
+
+Code: rf = RandomForestClassifier(n_estimators=500, max_depth=3,
+random_state=42) rf.fit(X_train, y_train)
+
+print(f’Train: {rf.score(X_train, y_train):.2f}‘) print(f’Test:
+{rf.score(X_test, y_test):.2f}’)
+
+Output: Train: 0.95 Test: 0.95
+
+Explanation: - Same train and test accuracy → good generalization -
+Model is stable and not overfitting
+
+Possible Issues: - Model may be underfitting (depth=3 is small) -
+Dataset may be simple - Check for data leakage if suspicious
+
+Conclusion: This is generally not a problem, but further validation
+should be done.
+
+------------------------------------------------------------------------

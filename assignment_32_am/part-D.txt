@@ -1,0 +1,97 @@
+PART D: AI-AUGMENTED TASK
+
+------------------------------------------------------------------------
+
+1.  AI PROMPT USED
+
+“Create a matplotlib visualization comparing Decision Tree, Random
+Forest, and Logistic Regression for a non-technical audience. Include
+when to use each model, pros/cons, and interpretability.”
+
+------------------------------------------------------------------------
+
+2.  VISUALIZATION CODE
+
+import matplotlib.pyplot as plt
+
+models = [“Decision Tree”, “Random Forest”, “Logistic Regression”]
+
+interpretability = [9, 5, 8] performance = [7, 9, 8]
+
+plt.figure(figsize=(10,6))
+
+x = range(len(models))
+
+plt.bar(x, interpretability, width=0.4, label=“Interpretability”)
+plt.bar(x, performance, width=0.4, label=“Performance”)
+
+plt.xticks(x, models) plt.ylabel(“Score”) plt.title(“Model Comparison”)
+plt.legend()
+
+plt.text(-0.2, 9.5, “DT: Easy but overfits”) plt.text(0.8, 9.5, “RF:
+Accurate but complex”) plt.text(1.8, 9.5, “LR: Simple linear model”)
+
+plt.show()
+
+------------------------------------------------------------------------
+
+3.  RESULT (EXPECTED OUTPUT)
+
+-   Bar chart comparing:
+    -   Interpretability
+    -   Performance
+
+Decision Tree: High interpretability, moderate performance
+
+Random Forest: Low interpretability, high performance
+
+Logistic Regression: Moderate interpretability, good performance
+
+------------------------------------------------------------------------
+
+4.  EVALUATION
+
+Accurate: - Decision Tree is easy to understand - Random Forest is
+powerful - Logistic Regression works well for linear problems
+
+Oversimplified: - Interpretability depends on context - Performance
+depends on dataset - Logistic Regression assumptions not shown - Random
+Forest complexity ignored
+
+------------------------------------------------------------------------
+
+5.  IMPROVED VERSION
+
+import matplotlib.pyplot as plt
+
+models = [“Decision Tree”, “Random Forest”, “Logistic Regression”]
+
+interpretability = [9, 5, 8] performance = [7, 9, 8]
+
+plt.figure(figsize=(12,7))
+
+x = range(len(models))
+
+plt.bar(x, interpretability, width=0.3, label=“Interpretability”)
+plt.bar([i+0.3 for i in x], performance, width=0.3, label=“Performance”)
+
+plt.xticks([i+0.15 for i in x], models) plt.ylabel(“Score”)
+plt.title(“Improved Model Comparison”) plt.legend()
+
+plt.text(-0.3, 9.5, “DT: Rules, may overfit”) plt.text(0.7, 9.5, “RF:
+Accurate, less interpretable”) plt.text(1.7, 9.5, “LR: Linear, needs
+assumptions”)
+
+plt.show()
+
+------------------------------------------------------------------------
+
+6.  FINAL CONCLUSION
+
+The AI-generated visualization provides a good basic comparison of
+models but oversimplifies important aspects. After adding better
+explanations and limitations, the visualization becomes more accurate
+and useful. Human validation is necessary to improve AI-generated
+outputs.
+
+------------------------------------------------------------------------
