@@ -1,0 +1,33 @@
+PART B: GRADIENT BOOSTING PREVIEW
+
+------------------------------------------------------------------------
+
+7.  GRADIENT BOOSTING vs RANDOM FOREST
+
+Random Forest: - Uses bagging - Trees are built independently
+(parallel) - Reduces variance
+
+Gradient Boosting: - Uses boosting - Trees are built sequentially - Each
+tree corrects previous errors - Reduces both bias and variance
+
+------------------------------------------------------------------------
+
+8.  BOOSTING vs BAGGING (PARAGRAPH)
+
+Bagging and boosting are both ensemble learning techniques but differ in
+how models are trained. Bagging, used in Random Forest, builds multiple
+models independently on different subsets of the data and combines their
+predictions to reduce variance. Boosting, on the other hand, builds
+models sequentially, where each new model focuses on correcting the
+errors of the previous ones. This allows boosting to reduce both bias
+and variance, making it more powerful but also more sensitive to noise.
+
+------------------------------------------------------------------------
+
+9.  RESOURCE LINK
+
+Video: StatQuest Gradient Boosting Explained
+
+Link: https://www.youtube.com/watch?v=3CC4N4z3GJc
+
+------------------------------------------------------------------------

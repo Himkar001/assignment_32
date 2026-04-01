@@ -1,0 +1,62 @@
+PART C: INTERVIEW READY
+
+------------------------------------------------------------------------
+
+Q1: CONCEPTUAL
+
+Using 1000 trees instead of 100 in a Random Forest is not always
+necessary if accuracy remains the same. Increasing trees reduces
+variance slightly, but after a point, improvement is minimal. More trees
+increase training time, computational cost, and prediction latency. In
+production systems, especially real-time applications, fewer trees are
+preferred if performance is similar. Therefore, 100 trees is often
+sufficient when it gives comparable accuracy.
+
+------------------------------------------------------------------------
+
+Q2: CODING
+
+Code: import pandas as pd import time from sklearn.model_selection
+import cross_validate
+
+def compare_models(X, y, models_dict): results = []
+
+    for name, model in models_dict.items():
+        start = time.time()
+
+        scores = cross_validate(
+            model,
+            X,
+            y,
+            cv=5,
+            scoring=["accuracy", "f1"]
+        )
+
+        end = time.time()
+
+        results.append({
+            "Model": name,
+            "Accuracy Mean": scores["test_accuracy"].mean(),
+            "Accuracy Std": scores["test_accuracy"].std(),
+            "F1 Mean": scores["test_f1"].mean(),
+            "F1 Std": scores["test_f1"].std(),
+            "Training Time": end - start
+        })
+
+    return pd.DataFrame(results)
+
+------------------------------------------------------------------------
+
+Q3: DEBUG
+
+Code: rf1 = RandomForestClassifier(n_estimators=10).fit(X_train,
+y_train) rf2 = RandomForestClassifier(n_estimators=10).fit(X_train,
+y_train)
+
+Output: Feature importances are different
+
+Explanation: Random Forest uses randomness in sampling data and feature
+selection. Since random_state is not fixed, results differ each time.
+Setting random_state ensures consistent results.
+
+------------------------------------------------------------------------

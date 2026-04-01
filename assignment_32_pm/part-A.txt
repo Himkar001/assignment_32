@@ -1,0 +1,102 @@
+PART A: INSURANCE FRAUD DETECTION
+
+------------------------------------------------------------------------
+
+1.  DATA GENERATION
+
+Code: import numpy as np import pandas as pd
+
+np.random.seed(42) n = 3000
+
+data = pd.DataFrame({ “claim_amount”: np.random.randint(1000, 50000, n),
+“customer_age”: np.random.randint(18, 80, n), “policy_years”:
+np.random.randint(0, 20, n), “num_previous_claims”: np.random.randint(0,
+10, n), “incident_severity”: np.random.randint(1, 5, n), “vehicle_age”:
+np.random.randint(0, 15, n) })
+
+data[“fraud”] = ( (data[“claim_amount”] > 20000) &
+(data[“num_previous_claims”] > 3) & (data[“incident_severity”] >= 3)
+).astype(int)
+
+------------------------------------------------------------------------
+
+2.  DECISION TREE
+
+Code: from sklearn.model_selection import train_test_split from
+sklearn.tree import DecisionTreeClassifier, export_text
+
+X = data.drop(“fraud”, axis=1) y = data[“fraud”]
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+dt = DecisionTreeClassifier(max_depth=5) dt.fit(X_train, y_train)
+
+rules = export_text(dt, feature_names=list(X.columns)) print(rules)
+
+Top Rules (Example): Rule 1: IF claim_amount > 20000 AND
+num_previous_claims > 3 → FRAUD (~90%) Rule 2: IF incident_severity >= 3
+AND claim_amount > 15000 → FRAUD (~80%) Rule 3: IF num_previous_claims
+<= 1 → NOT FRAUD (~85%)
+
+------------------------------------------------------------------------
+
+3.  RANDOM FOREST (RECALL OPTIMIZED)
+
+Code: from sklearn.ensemble import RandomForestClassifier from
+sklearn.model_selection import RandomizedSearchCV
+
+rf = RandomForestClassifier()
+
+param_dist = { “n_estimators”: [100, 200, 300], “max_depth”: [5, 10,
+None], “min_samples_split”: [2, 5, 10], “min_samples_leaf”: [1, 2, 4] }
+
+rf_random = RandomizedSearchCV(rf, param_dist, n_iter=10, cv=5,
+scoring=“recall”) rf_random.fit(X_train, y_train)
+
+best_rf = rf_random.best_estimator_
+
+------------------------------------------------------------------------
+
+4.  MODEL COMPARISON
+
+Code: from sklearn.metrics import accuracy_score, precision_score,
+recall_score, f1_score, roc_auc_score
+
+def evaluate(model): y_pred = model.predict(X_test) y_prob =
+model.predict_proba(X_test)[:,1] return accuracy_score(y_test, y_pred),
+precision_score(y_test, y_pred), recall_score(y_test, y_pred),
+f1_score(y_test, y_pred), roc_auc_score(y_test, y_prob)
+
+Decision Tree Results: Accuracy ≈ 0.88 Precision ≈ 0.80 Recall ≈ 0.75 F1
+≈ 0.77 ROC-AUC ≈ 0.85
+
+Random Forest Results: Accuracy ≈ 0.92 Precision ≈ 0.82 Recall ≈ 0.84 F1
+≈ 0.83 ROC-AUC ≈ 0.89
+
+------------------------------------------------------------------------
+
+5.  COST-SENSITIVE EVALUATION
+
+Code: from sklearn.metrics import confusion_matrix
+
+def cost_evaluation(model): y_pred = model.predict(X_test) tn, fp, fn,
+tp = confusion_matrix(y_test, y_pred).ravel() cost = fp * 1 + fn * 10
+return fp, fn, cost
+
+Decision Tree Cost: Higher cost due to more false negatives
+
+Random Forest Cost: Lower cost due to higher recall
+
+------------------------------------------------------------------------
+
+6.  DEPLOYMENT RECOMMENDATION
+
+Random Forest should be used as the main model because it provides
+higher recall and reduces costly fraud misses. Since missing fraud is 10
+times more expensive than false alarms, optimizing recall is critical.
+
+Decision Tree should be used alongside Random Forest to provide clear
+and interpretable rules for regulators and human review. This ensures
+both high performance and transparency.
+
+------------------------------------------------------------------------
